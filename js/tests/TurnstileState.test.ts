@@ -127,6 +127,7 @@ describe('Turnstile widget lifecycle', () => {
     previousOptions.callback('stale-token');
     previousOptions['expired-callback']();
     previousOptions['error-callback']();
+    previousOptions['unsupported-callback']();
     expect(state.getResponse()).toBe('new-token');
     expect(errorCallback).not.toHaveBeenCalled();
   });
@@ -148,6 +149,32 @@ describe('Turnstile widget lifecycle', () => {
     options['error-callback']();
     expect(state.getResponse()).toBeNull();
     expect(errorCallback).toHaveBeenCalledWith({ type: 'error', content: 'flectar-turnstile.forum.error' });
+  });
+
+  it.each([
+    ['300030', 'challenge_failed_error'],
+    ['600010', 'challenge_failed_error'],
+    [600010, 'challenge_failed_error'],
+    ['200500', 'not_loaded_error'],
+    ['110200', 'error'],
+    ['110600', 'error'],
+  ])('explains error code %s', async (code, message) => {
+    const api = installApi();
+    await state.render(element);
+    api.render.mock.calls[0][1]['error-callback'](code);
+    expect(errorCallback).toHaveBeenCalledWith({ type: 'error', content: `flectar-turnstile.forum.${message}` });
+  });
+
+  it('reports an unsupported browser and stops waiting for a token', async () => {
+    const api = installApi();
+    const submit = vi.fn();
+    await state.render(element);
+    state.submitWhenReady(submit);
+    api.render.mock.calls[0][1]['unsupported-callback']();
+
+    expect(state.isWaiting()).toBe(false);
+    expect(errorCallback).toHaveBeenCalledWith({ type: 'error', content: 'flectar-turnstile.forum.unsupported_error' });
+    expect(submit).not.toHaveBeenCalled();
   });
 
   it('reports render failures without rejecting the render promise', async () => {

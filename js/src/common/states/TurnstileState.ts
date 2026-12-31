@@ -9,7 +9,8 @@ type TurnstileApi = {
       size: 'flexible';
       callback: (token: string) => void;
       'expired-callback': () => void;
-      'error-callback': () => void;
+      'error-callback': (errorCode?: string | number) => void;
+      'unsupported-callback': () => void;
       'before-interactive-callback': () => void;
       'after-interactive-callback': () => void;
       'timeout-callback': () => void;
@@ -31,6 +32,18 @@ const TURNSTILE_LOAD_TIMEOUT = 15_000;
 const HELD_SUBMIT_TIMEOUT = 10_000;
 
 let turnstileReady: Promise<boolean> | undefined;
+
+// https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/
+function errorMessage(errorCode?: string | number) {
+  const code = String(errorCode ?? '');
+
+  // Cloudflare didn't trust the browser, often because of a VPN, an extension or the browser itself.
+  if (/^[36]00/.test(code)) return 'flectar-turnstile.forum.challenge_failed_error';
+  // The widget's frame was blocked.
+  if (code === '200500') return 'flectar-turnstile.forum.not_loaded_error';
+
+  return 'flectar-turnstile.forum.error';
+}
 
 function loadTurnstile(): Promise<boolean> {
   if (window.turnstile) return Promise.resolve(true);
@@ -129,10 +142,12 @@ export default class TurnstileState {
         'expired-callback': () => {
           if (generation === this.renderGeneration) this.token = null;
         },
-        'error-callback': () => {
-          if (generation === this.renderGeneration) {
-            this.reportError('flectar-turnstile.forum.error');
-          }
+        'error-callback': (errorCode) => {
+          if (generation === this.renderGeneration) this.reportError(errorMessage(errorCode));
+        },
+        // Cloudflare calls this instead of the error callback.
+        'unsupported-callback': () => {
+          if (generation === this.renderGeneration) this.reportError('flectar-turnstile.forum.unsupported_error');
         },
         'before-interactive-callback': () => {
           if (generation !== this.renderGeneration) return;

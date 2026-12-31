@@ -52,7 +52,7 @@ php flarum cache:clear
 
 The browser must be able to load scripts and frames from `https://challenges.cloudflare.com`, and the forum server must be able to reach Cloudflare's verification endpoint over HTTPS. If you use a Content Security Policy, follow [Cloudflare's CSP guidance](https://developers.cloudflare.com/turnstile/reference/content-security-policy/).
 
-If the widget cannot load, check browser blockers and network access, then refresh the page. If verification fails repeatedly, check the key pair and allowed hostnames in Cloudflare. Expired or already-used tokens require a new challenge.
+If the widget cannot load, check browser blockers and network access, then refresh the page. If only some visitors fail the challenge, it is usually their VPN, ad blocker, extensions or browser: Turnstile logs an [error code](https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/) to the browser console, and Cloudflare has a [compatibility check](https://debug.challenges.cloudflare.com/) they can run. If verification fails repeatedly, check the key pair and allowed hostnames in Cloudflare. Expired or already-used tokens require a new challenge.
 
 If a configuration problem prevents administrator login, temporarily disable the extension from the Flarum root directory:
 
