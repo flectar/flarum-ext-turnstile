@@ -35,9 +35,9 @@ If someone submits a protected form before the challenge finishes, the form wait
 
 - Signup is validated on the server, including direct API user creation. Administrators can create users without a challenge.
 - Login protection also applies to direct `POST /api/token` requests. API clients using that endpoint must send a valid `turnstileToken` when login protection is enabled.
-- Flarum's standalone maintenance login page includes the challenge when login protection is enabled.
+- The standalone maintenance login page includes the challenge when login protection is enabled, also when another extension such as `ianm/twofactor` replaces that page.
 - Password reset protection covers both the forgot-password form and the signed-in change-password form.
-- Tokens are checked with Cloudflare on the server. Login's internal API request is exempt from a second check because tokens can only be verified once.
+- Tokens are checked with Cloudflare on the server. Login's internal API request is exempt from a second check because tokens can only be verified once. When a login needs a second step, such as a 2FA code, the same session can send its token one more time.
 
 Third-party authentication flows that use other endpoints need their own integration.
 
@@ -52,7 +52,7 @@ php flarum cache:clear
 
 The browser must be able to load scripts and frames from `https://challenges.cloudflare.com`, and the forum server must be able to reach Cloudflare's verification endpoint over HTTPS. If you use a Content Security Policy, follow [Cloudflare's CSP guidance](https://developers.cloudflare.com/turnstile/reference/content-security-policy/).
 
-If the widget cannot load, check browser blockers and network access, then refresh the page. If verification fails repeatedly, check the key pair and allowed hostnames in Cloudflare. Expired or already-used tokens require a new challenge.
+If the widget cannot load, check browser blockers and network access, then refresh the page. If only some visitors fail the challenge, it is usually their VPN, ad blocker, extensions or browser: Turnstile logs an [error code](https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/) to the browser console, and Cloudflare has a [compatibility check](https://debug.challenges.cloudflare.com/) they can run. If verification fails repeatedly, check the key pair and allowed hostnames in Cloudflare. Expired or already-used tokens require a new challenge.
 
 If a configuration problem prevents administrator login, temporarily disable the extension from the Flarum root directory:
 
