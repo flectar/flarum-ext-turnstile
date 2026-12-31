@@ -35,9 +35,9 @@ If someone submits a protected form before the challenge finishes, the form wait
 
 - Signup is validated on the server, including direct API user creation. Administrators can create users without a challenge.
 - Login protection also applies to direct `POST /api/token` requests. API clients using that endpoint must send a valid `turnstileToken` when login protection is enabled.
-- Flarum's standalone maintenance login page includes the challenge when login protection is enabled.
+- The standalone maintenance login page includes the challenge when login protection is enabled, also when another extension such as `ianm/twofactor` replaces that page.
 - Password reset protection covers both the forgot-password form and the signed-in change-password form.
-- Tokens are checked with Cloudflare on the server. Login's internal API request is exempt from a second check because tokens can only be verified once.
+- Tokens are checked with Cloudflare on the server. Login's internal API request is exempt from a second check because tokens can only be verified once. When a login needs a second step, such as a 2FA code, the same session can send its token one more time.
 
 Third-party authentication flows that use other endpoints need their own integration.
 

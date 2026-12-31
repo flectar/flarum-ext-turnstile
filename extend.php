@@ -13,6 +13,7 @@
 namespace Flectar\Turnstile;
 
 use Flectar\Turnstile\Listeners\AddValidatorRule;
+use Flectar\Turnstile\Middleware\AddLogInWidget;
 use Flectar\Turnstile\Middleware\ValidateApiToken;
 use Flectar\Turnstile\Middleware\ValidateLogin;
 use Flectar\Turnstile\Validator\TurnstileValidator;
@@ -34,7 +35,7 @@ return [
     new Extend\Locales(__DIR__.'/locale'),
 
     (new Extend\View())
-        ->extendNamespace('flarum.forum', __DIR__.'/views'),
+        ->namespace('flectar-turnstile', __DIR__.'/views'),
 
     (new Extend\Settings())
         ->default('flectar-turnstile.secret_key', null)
@@ -64,7 +65,8 @@ return [
         ]),
 
     (new Extend\Middleware('forum'))
-        ->add(ValidateLogin::class),
+        ->add(ValidateLogin::class)
+        ->add(AddLogInWidget::class),
 
     (new Extend\Middleware('api'))
         ->add(ValidateApiToken::class),
